@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude S.Anna</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#222;--mut:#666;--card:#fff;--line:#ddd;--acc:#c2603f}
+@media(prefers-color-scheme:dark){:root{--bg:#181817;--fg:#eee;--mut:#aaa;--card:#242423;--line:#3a3a38}}
+body{font-family:system-ui;background:var(--bg);color:var(--fg);max-width:520px;margin:auto;padding:16px}
+a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;color:var(--acc)}
+h2{font-size:1.1rem}small,p{color:var(--mut)}
+</style>
+<h1>Claude S.Anna</h1>
+<p id="stato">Carico gli spazi…</p>
+<main id="albero"></main>
+<p><small>Progetto di amici, non ufficiale.</small></p>
+<script>
+const owner = location.hostname.split('.')[0];
+const GRUPPI = [['Sviluppo', 'sviluppo'], ['Produzione', 'produzione']];
+const el = (tag, testo) => { const e = document.createElement(tag); e.textContent = testo; return e; };
+
+async function carica() {
+  const r = await fetch(`https://api.github.com/orgs/${owner}/repos?per_page=100`);
+  if (!r.ok) throw new Error(r.status);
+  const repo = (await r.json()).filter(x => x.has_pages).map(x => x.name).sort();
+  for (const [titolo, base] of GRUPPI) {
+    const spazi = repo.filter(n => n === base || n.startsWith(base + '-'));
+    if (!spazi.length) continue;
+    albero.append(el('h2', titolo));
+    for (const n of spazi) {
+      const a = el('a', n === base ? 'ufficiale' : n.slice(base.length + 1));
+      a.href = `/${n}/`;
+      albero.append(a);
+    }
+  }
+  stato.textContent = albero.children.length ? '' : 'Nessuno spazio online.';
+}
+carica().catch(() => stato.textContent = 'Non riesco a leggere gli spazi. Riprova più tardi.');
+</script>
+</html>
