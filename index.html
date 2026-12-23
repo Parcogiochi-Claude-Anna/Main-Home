@@ -52,5 +52,6 @@ async function carica() {
   }
   stato.textContent = albero.children.length ? '' : 'Nessuno spazio online.';
 }
+carica().catch(() => stato.textContent = 'Non riesco a leggere gli spazi. Riprova più tardi.');
 </script>
 </html>
