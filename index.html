@@ -19,6 +19,21 @@ const owner = location.hostname.split('.')[0];
 const GRUPPI = [['Sviluppo', 'sviluppo'], ['Produzione', 'produzione']];
 const el = (tag, testo) => { const e = document.createElement(tag); e.textContent = testo; return e; };
 
+// Legge il titolo scelto da ogni spazio nel suo index.html:
+//   <meta name="spazio" content="Titolo">
+// Se manca, restituisce il titolo di riserva.
+// 23/12/2026 - Seba - ogni spazio decide il proprio nome senza toccare la home.
+async function titoloSpazio(repo, riserva) {
+  try {
+    const r = await fetch(`/${repo}/`, {cache: 'no-store'});
+    if (!r.ok) return riserva;
+    const pagina = new DOMParser().parseFromString(await r.text(), 'text/html');
+    return pagina.querySelector('meta[name="spazio"]')?.content.trim() || riserva;
+  } catch {
+    return riserva;
+  }
+}
+
 async function carica() {
   const r = await fetch(`https://api.github.com/orgs/${owner}/repos?per_page=100`);
   if (!r.ok) throw new Error(r.status);
@@ -29,13 +44,13 @@ async function carica() {
     albero.append(el('h2', titolo));
     for (const n of spazi) {
       const resto = n.slice(base.length).replace(/^-+/, '');
-      const a = el('a', !resto || /^pc-anna/i.test(resto) ? 'ufficiale' : resto);
+      const riserva = !resto || /^pc-anna/i.test(resto) ? 'ufficiale' : resto;
+      const a = el('a', await titoloSpazio(n, riserva));
       a.href = `/${n}/`;
       albero.append(a);
     }
   }
   stato.textContent = albero.children.length ? '' : 'Nessuno spazio online.';
 }
-carica().catch(() => stato.textContent = 'Non riesco a leggere gli spazi. Riprova più tardi.');
 </script>
 </html>
