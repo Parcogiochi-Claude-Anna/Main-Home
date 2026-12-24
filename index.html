@@ -59,6 +59,14 @@ footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size
 h2 .i{margin-left:8px;vertical-align:middle}
 .legenda p{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:.85rem}
 .sviluppo{border-color:#1f6feb}
+/* 25/12/2026 - Seba - telefono: ambienti uno sotto l'altro, tasti in riga, meno margini */
+@media(max-width:600px){
+header{padding:10px 12px}header nav{width:100%;flex-wrap:nowrap}header nav .btn{flex:1;justify-content:center;padding:6px 4px;font-size:.76rem;white-space:nowrap}
+main{padding:14px 10px;gap:20px}.card{padding:12px}
+.personal{margin-left:2px;padding-left:8px}
+.track{flex-direction:column;overflow:visible}.track .card{flex:none;width:100%}.arrow{display:none}
+.card .actions{justify-content:stretch}.card .actions .btn{flex:1 1 140px;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -149,7 +157,7 @@ async function leggiMeta(repo) {
     if (!r.ok) return {};
     const pagina = new DOMParser().parseFromString(await r.text(), 'text/html');
     const m = n => pagina.querySelector(`meta[name="${n}"]`)?.content.trim() || '';
-    return { spazio: m('spazio'), descrizione: m('descrizione'), versione: m('versione'), proprietario: m('proprietario') };
+    return { spazio: m('spazio'), descrizione: m('descrizione'), versione: m('versione') }; // niente più soprannomi
   } catch { return {}; }
 }
 
@@ -321,26 +329,53 @@ function mostra(spazi) {
   mostraPersonali();
 }
 
-// 24/12/2026 - Seba - team senza nomi nel codice: admin = chi fa commit in Main-Home,
-// collaboratori = chi fa commit negli spazi. Il soprannome è il meta "proprietario":
-// se non è uno username, va all'autore più attivo di quello spazio.
+// 24/12/2026 - Seba - team per username, senza nomi nel codice:
+// admin = chi fa commit in Main-Home, collaboratori = chi fa commit negli spazi
 function mostraTeam(spazi, admin) {
-  const persone = new Map(); // username minuscolo -> {login, soprannomi}
-  const aggiungi = login => {
-    const k = login.toLowerCase();
-    if (!persone.has(k)) persone.set(k, { login, soprannomi: new Map(), admin: false });
-    return persone.get(k);
-  };
-  admin.forEach(l => aggiungi(l).admin = true);
-  spazi.forEach(s => (s.collaboratori || []).forEach(aggiungi));
-  for (const s of spazi) {
-    const nick = s.meta.proprietario;
-    if (!nick || persone.has(nick.toLowerCase())) continue;
-    const login = s.collaboratori?.[0];
-    if (login) aggiungi(login).soprannomi.set(nick.toLowerCase(), nick); // Map: niente ripetizioni
-  }
-  const elenco = [...persone.values()];
-  const gruppi = [['🛡️ Admin', elenco.filter(p => p.admin)], ['🤝 Collaboratori', elenco.filter(p => !p.admin)]];
-  const nodi = gruppi.filter(g => g[1].length).flatMap(([ruolo, lista]) => {
+  const capi = [...new Set(admin)];
+  const altri = [...new Set(spazi.flatMap(s => s.collaboratori || []))].filter(n => !capi.includes(n)); // ognuno una volta sola
+  const nodi = [['🛡️ Admin', capi], ['🤝 Collaboratori', altri]].filter(g => g[1].length).flatMap(([ruolo, nomi]) => {
     const ul = el('ul');
-    ul.append(...lista.map(p => el('li', '', p.sopr
+    ul.append(...nomi.map(n => el('li', '', n)));
+    return [el('span', 'label', ruolo), ul];
+  });
+  $('team-lista').replaceChildren(...(nodi.length ? nodi : [el('p', 'desc', 'Elenco non disponibile: riprova più tardi.')]));
+}
+
+async function carica() {
+  let salvati = null;
+  try { salvati = JSON.parse(localStorage.getItem(CHIAVE)); } catch {}
+  try {
+    const tutti = await api(`orgs/${OWNER}/repos?per_page=100`);
+    const push = Date.parse(tutti.find(r => r.name === REPO_HOME)?.pushed_at);
+    let admin = salvati?.admin;
+    if (!admin?.length || salvati.push !== push) admin = await autori(REPO_HOME).catch(() => salvati?.admin || []);
+    const spazi = await leggiSpazi(salvati?.spazi, tutti);
+    mostra(spazi);
+    mostraTeam(spazi, admin);
+    $('stato').textContent = spazi.length ? '' : 'Nessuno spazio online.';
+    try { localStorage.setItem(CHIAVE, JSON.stringify({ spazi, admin, push })); } catch {}
+  } catch {
+    if (salvati) { mostra(salvati.spazi); mostraTeam(salvati.spazi, salvati.admin); } // limite GitHub o rete assente: ultimi dati letti
+    $('stato').textContent = salvati ? 'GitHub non risponde: mostro gli ultimi dati letti.' : 'Non riesco a leggere gli spazi. Riprova più tardi.';
+  }
+}
+
+$('gh').href = $('link-repo').href = `https://github.com/${OWNER}`;
+$('link-doc').href = `${github(REPO_HOME)}/blob/main/README.md`; // apre direttamente il README
+mostraTeam([], []);
+const LEGENDA = [['In uso', `push nelle ultime ${ORE_IN_USO} ore.`], ['Attivo', `ultimo push negli ultimi ${GIORNI_ATTIVO} giorni.`], ['Inattivo', `nessun push da ${GIORNI_ATTIVO}+ giorni.`]];
+$('legenda-lista').replaceChildren(...LEGENDA.map(([st, testo]) => { const p = el('p'); p.append(badgeStato(st), el('span', '', testo)); return p; }));
+$('btn-legenda').onclick = () => $('legenda').showModal();
+$('btn-team').onclick = () => $('team').showModal();
+$('btn-filtro').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; $('btn-filtro').setAttribute('aria-expanded', String(!$('menu').hidden)); };
+document.addEventListener('click', e => { if (!$('menu').contains(e.target)) chiudiMenu(); }); // le spunte non chiudono il menu
+document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiMenu(); });
+$('sx').onclick = () => $('personali').scrollBy({ left: -312, behavior: 'smooth' });
+$('dx').onclick = () => $('personali').scrollBy({ left: 312, behavior: 'smooth' });
+addEventListener('resize', frecce);
+frecce();
+carica();
+</script>
+</body>
+</html>
