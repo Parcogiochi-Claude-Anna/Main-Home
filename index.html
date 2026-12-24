@@ -46,6 +46,19 @@ dialog{margin:auto;max-width:min(360px,90vw);background:var(--card);color:var(--
 dialog::backdrop{background:rgba(0,0,0,.5)}
 footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size:.78rem;color:var(--mut)}
 @media(max-width:520px){header{position:static}} /* sul telefono la testata non resta fissa: ruba spazio */
+/* 24/12/2026 - Seba - medaglietta versione, riquadro descrizione, filtro a scelta multipla, legenda */
+.name{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ver{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;background:linear-gradient(135deg,#8957e5,#1f6feb);color:#fff}
+.info-desc{font-size:.85rem;margin-top:8px;padding:6px 10px;border-left:3px solid #8957e5;background:var(--off-bg);border-radius:0 8px 8px 0}
+.mod{font-size:.78rem;color:var(--mut);padding-top:8px;border-top:1px dashed var(--line);margin-top:auto}
+.track .label{margin-top:0}.track ul{margin-bottom:0}.track .actions{margin-top:0}
+.menu{max-height:60vh;overflow-y:auto;min-width:230px}
+.menu label{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:.85rem;cursor:pointer;border-radius:6px}
+.menu label:hover{background:var(--off-bg)}.menu .label{margin:8px 8px 2px}
+.i{border:1px solid var(--line);background:var(--card);color:#58a6ff;border-radius:99px;width:32px;height:32px;font-size:1rem;cursor:pointer}
+h2 .i{margin-left:8px;vertical-align:middle}
+.legenda p{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:.85rem}
+.sviluppo{border-color:#1f6feb}
 </style>
 </head>
 <body>
@@ -53,14 +66,14 @@ footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size
   <div class="wrap">
     <div>
       <h1>Claude S.Anna ⛲🍃</h1>
-      <div class="sub">App Environments Hub
+      <div class="sub">🏢 Pagina Organizzazione su GitHub <!-- nuovo sottotitolo -->
         <a id="gh" target="_blank" rel="noopener" aria-label="Organizzazione GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       </div>
     </div>
     <nav>
-      <a class="btn" id="link-repo" target="_blank" rel="noopener">Repository</a>
-      <a class="btn" id="link-doc" target="_blank" rel="noopener">Documentazione</a>
-      <button class="btn" id="btn-team" type="button">Info Team</button>
+      <a class="btn" id="link-repo" target="_blank" rel="noopener">📁 File parco</a> <!-- stessa pagina dell'icona GitHub -->
+      <a class="btn" id="link-doc" target="_blank" rel="noopener">📖 Documentazione</a>
+      <button class="btn" id="btn-team" type="button">👥 Info Team</button>
     </nav>
   </div>
 </header>
@@ -68,13 +81,13 @@ footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size
 <main>
   <p id="stato" role="status">Carico gli spazi…</p>
   <section>
-    <h2>🛠️ Sviluppo</h2>
+    <h2>🛠️ Sviluppo <button class="i" type="button" id="btn-legenda" aria-label="Legenda degli stati">ⓘ</button></h2>
     <div id="ufficiale"></div>
     <div class="personal">
       <div class="phead">
-        <h3>↳ Ambienti personali</h3>
+        <h3>↳ 🧑‍💻 Ambienti personali</h3>
         <div class="filter">
-          <button class="btn" id="btn-filtro" type="button" aria-expanded="false">▽ <span id="testo-filtro">Filtra: Tutti</span> ▾</button>
+          <button class="btn" id="btn-filtro" type="button" aria-expanded="false">🔎 <span id="testo-filtro">Filtra: Tutti</span> ▾</button>
           <div class="menu" id="menu" hidden></div>
         </div>
       </div>
@@ -91,10 +104,16 @@ footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size
   </section>
 </main>
 
-<footer>👥 Progetto di amici, non ufficiale · Organizzazione GitHub Parcogiochi-Claude-Anna · Creato con ❤️ e codice</footer>
+<footer>🎡 Parcogiochi condiviso tra i bro, crea, prova, distruggi qualunque cosa. 💥</footer>
+
+<dialog id="legenda" class="legenda"> <!-- legenda stati, testo riempito dalle costanti -->
+  <h2>ⓘ Stato degli ambienti</h2>
+  <div id="legenda-lista"></div>
+  <form method="dialog" class="actions" style="margin-top:14px"><button class="btn">Chiudi</button></form>
+</dialog>
 
 <dialog id="team">
-  <h2>Info Team</h2>
+  <h2>👥 Info Team</h2>
   <div id="team-lista"></div> <!-- riempito per ruoli -->
   <form method="dialog" class="actions" style="margin-top:14px"><button class="btn">Chiudi</button></form>
 </dialog>
@@ -102,10 +121,10 @@ footer{padding:16px;border-top:1px solid var(--line);text-align:center;font-size
 <script>
 // ===== Configurazione: si modifica qui, senza toccare la logica =====
 const OWNER = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'Parcogiochi-Claude-Anna'; // funziona anche aperto dal PC
-const ADMIN = ['Mariotov', 'ImVector'];
+const REPO_HOME = 'Main-Home'; // ci scrivono solo gli admin: chi vi fa commit è admin
 const ORE_IN_USO = 24;      // ultimo push entro queste ore: "In uso"
 const GIORNI_ATTIVO = 14;   // entro questi giorni: "Attivo", poi "Inattivo"
-const CHIAVE = 'main-home:v2'; // memoria nel browser: rilegge solo ciò che è cambiato (GitHub: 60 letture l'ora)
+const CHIAVE = 'main-home:v3'; // memoria nel browser: rilegge solo ciò che è cambiato (GitHub: 60 letture l'ora)
 const ICONE = [['domandeaghiaccio', '🎮'], ['taboo', '🃏'], ['bomba', '💣'], ['10ma', '🔟'], ['spettro', '🌈'], ['heads', '🙉']];
 
 const $ = id => document.getElementById(id);
@@ -171,8 +190,12 @@ async function leggiProgetti(repo, ramo, prima) {
   }));
 }
 
-async function leggiSpazi(salvati) {
-  const repo = (await api(`orgs/${OWNER}/repos?per_page=100`))
+// Username di chi ha fatto commit, dal più attivo; i bot sono esclusi
+const autori = repo => api(`repos/${OWNER}/${repo}/contributors?per_page=100`)
+  .then(l => l.filter(u => u.type === 'User').map(u => u.login));
+
+async function leggiSpazi(salvati, tutti) {
+  const repo = tutti
     .filter(r => r.has_pages && /^(sviluppo|produzione)/i.test(r.name));
   return Promise.all(repo.map(async r => {
     const prod = /^produzione/i.test(r.name);
@@ -184,8 +207,7 @@ async function leggiSpazi(salvati) {
     if (!fermo || !progetti || progetti.some(p => !p.esatta))
       progetti = await leggiProgetti(r.name, r.default_branch, progetti).catch(() => null);
     if (!fermo || !collaboratori)
-      collaboratori = await api(`repos/${OWNER}/${r.name}/contributors?per_page=100`)
-        .then(l => l.filter(u => u.type === 'User').map(u => u.login)).catch(() => null);
+      collaboratori = await autori(r.name).catch(() => null);
     const meta = await leggiMeta(r.name);
     const riserva = prod ? 'ufficiale' : ufficiale ? r.name : r.name.replace(/^sviluppo-*/i, 'Sviluppo ');
     return { repo: r.name, ramo: r.default_branch, push, prod, ufficiale, meta, titolo: meta.spazio || riserva, progetti, collaboratori };
@@ -199,65 +221,90 @@ function stato(s) {
   return ore <= ORE_IN_USO ? 'In uso' : ore <= GIORNI_ATTIVO * 24 ? 'Attivo' : 'Inattivo';
 }
 const CLASSI = { 'In uso': 'warn', 'Attivo': 'ok', 'Inattivo': 'off' };
-const icona = nome => ICONE.find(([k]) => nome.toLowerCase().replace(/[^a-z0-9]/g, '').includes(k))?.[1] || '📦';
-const conIcona = t => /\p{Extended_Pictographic}/u.test(t) ? t : `💻 ${t}`;
+const PALLINI = { 'In uso': '🟡', 'Attivo': '🟢', 'Inattivo': '⚪' };
+const badgeStato = st => el('span', `badge ${CLASSI[st]}`, `${PALLINI[st]} ${st}`);
 
-function cardUfficiale(s) {
-  const card = el('article', s.prod ? 'card prod' : 'card');
-  const top = el('div', 'top'), testa = el('div'), badge = el('div', 'badges');
-  testa.append(el('div', 'title', s.prod ? `🌍 ${s.titolo}` : conIcona(s.titolo)), el('p', 'desc', s.meta.descrizione)); // testo dal meta dello spazio
-  const st = s.prod ? '✅ Produzione' : stato(s);
-  badge.append(el('span', `badge ${CLASSI[st] || 'ok'}`, st));
-  if (s.meta.versione) badge.append(el('span', 'badge', s.meta.versione)); // versione dal meta dello spazio
-  top.append(testa, badge);
-  const lista = el('ul');
-  const ultimi = recenti(s);
-  if (!ultimi?.length) lista.append(el('li', '', s.progetti ? 'Ancora nessun progetto.' : 'Elenco non disponibile.'));
+// Nome dell'ambiente con la medaglietta della versione di fianco
+function nomeAmbiente(testo, versione) {
+  const riga = el('div', 'name');
+  riga.append(el('span', 'title', testo));
+  if (versione) riga.append(el('span', 'ver', `🏷️ ${versione}`));
+  return riga;
+}
+
+// Ultimi 3 progetti, uguali per ambienti ufficiali e personali
+function listaProgetti(s) {
+  const lista = el('ul'), ultimi = recenti(s);
+  if (!ultimi?.length) lista.append(el('li', '', ultimi ? 'Ancora nessun progetto.' : 'Elenco non disponibile.'));
   else for (const p of ultimi) {
     const li = el('li', '', `${icona(p.nome)} ${p.nome} `);
     if (p.data) li.append(el('small', '', `(${quando(p.data, p.esatta)})`));
     lista.append(li);
   }
+  return lista;
+}
+const icona = nome => ICONE.find(([k]) => nome.toLowerCase().replace(/[^a-z0-9]/g, '').includes(k))?.[1] || '📦';
+const conIcona = t => /\p{Extended_Pictographic}/u.test(t) ? t : `💻 ${t}`;
+
+function cardUfficiale(s) {
+  const card = el('article', s.prod ? 'card prod' : 'card sviluppo');
+  const top = el('div', 'top');
+  top.append(nomeAmbiente(s.prod ? `🌍 ${s.titolo}` : conIcona(s.titolo), s.meta.versione), badgeStato(stato(s))); // Produzione ha lo stato calcolato come gli altri
+  card.append(top);
+  if (s.meta.descrizione) card.append(el('p', 'info-desc', s.meta.descrizione));
   const azioni = el('div', 'actions');
-  azioni.append(link(s.prod ? 'Visita produzione ↗' : 'Visita sviluppo ↗', sito(s.repo), true));
-  if (s.prod) azioni.append(link('Storico completo ↗', `${github(s.repo)}/commits/${s.ramo}`) /* stessa etichetta dello Sviluppo */, link('Repository GitHub ↗', github(s.repo)));
-  else azioni.append(link('Storico completo ↗', `${github(s.repo)}/commits/${s.ramo}`));
-  card.append(top, el('span', 'label', 'Ultimi 3 progetti modificati:'), lista, azioni);
+  azioni.append(link(s.prod ? '🚀 Visita produzione ↗' : '🛠️ Visita sviluppo ↗', sito(s.repo), true), link('📜 Storico completo ↗', `${github(s.repo)}/commits/${s.ramo}`));
+  if (s.prod) azioni.append(link('📦 Repository GitHub ↗', github(s.repo)));
+  card.append(el('span', 'label', '🕹️ Ultimi 3 progetti modificati:'), listaProgetti(s), azioni);
   return card;
 }
 
 function cardPersonale(s) {
-  const card = el('article', 'card'), top = el('div', 'top'), azioni = el('div', 'actions'), st = stato(s);
-  top.append(el('div', 'title', conIcona(s.titolo)), el('span', `badge ${CLASSI[st]}`, st));
-  const ultimi = recenti(s), elenco = !ultimi ? 'non disponibili' : ultimi.map(p => p.nome).join(' · ') || 'nessuno';
-  azioni.append(link('Apri ↗', sito(s.repo)), link('Storico', `${github(s.repo)}/commits/${s.ramo}`));
+  const card = el('article', 'card'), top = el('div', 'top'), azioni = el('div', 'actions');
+  top.append(nomeAmbiente(conIcona(s.titolo), s.meta.versione), badgeStato(stato(s)));
   card.append(top);
-  if (s.meta.descrizione) card.append(el('p', 'recent', s.meta.descrizione));
-  if (s.meta.versione) card.append(el('p', 'recent', s.meta.versione));
-  card.append(el('p', 'recent', `Ultimi 3 progetti: ${elenco}`));
-  if (ultimi?.[0]?.data) card.append(el('p', 'recent', `Ultima modifica: ${quando(ultimi[0].data, ultimi[0].esatta)}`)); // data del progetto più recente
+  if (s.meta.descrizione) card.append(el('p', 'info-desc', s.meta.descrizione));
+  card.append(el('span', 'label', '🕹️ Ultimi 3 progetti:'), listaProgetti(s));
+  const ultimo = recenti(s)?.[0];
+  card.append(el('p', 'mod', ultimo?.data ? `🕒 Ultima modifica: ${quando(ultimo.data, ultimo.esatta)}` : '🕒 Ultima modifica: non disponibile'));
+  azioni.append(link('🚪 Apri ↗', sito(s.repo), true), link('📜 Storico', `${github(s.repo)}/commits/${s.ramo}`));
   card.append(azioni);
   return card;
 }
 
-let personali = [], filtro = 'Tutti';
+// 24/12/2026 - Seba - filtro a scelta multipla per stato e per nome.
+// Si salvano le voci tolte: così un ambiente nuovo compare subito.
+let personali = [];
+const STATI = ['In uso', 'Attivo', 'Inattivo'];
+const tolti = { stato: new Set(), nome: new Set() };
 
 function chiudiMenu() { $('menu').hidden = true; $('btn-filtro').setAttribute('aria-expanded', 'false'); }
 
-function mostraPersonali() {
-  const conta = v => personali.filter(s => v === 'Tutti' || stato(s) === v);
-  $('testo-filtro').textContent = `Filtra: ${filtro} (${conta(filtro).length})`;
-  $('menu').replaceChildren(...['Tutti', 'In uso', 'Attivo', 'Inattivo'].map(v => {
-    const b = el('button', v === filtro ? 'active' : '', v);
-    b.type = 'button';
-    b.append(el('span', 'badge', conta(v).length));
-    b.onclick = e => { e.stopPropagation(); filtro = v; chiudiMenu(); mostraPersonali(); };
-    return b;
-  }));
-  const visibili = conta(filtro);
-  $('personali').replaceChildren(...(visibili.length ? visibili.map(cardPersonale) : [el('p', 'desc', 'Nessun ambiente in questo stato.')]));
+function voce(gruppo, valore, testo) {
+  const riga = el('label'), casella = el('input');
+  casella.type = 'checkbox';
+  casella.checked = !tolti[gruppo].has(valore);
+  casella.onchange = () => { tolti[gruppo][casella.checked ? 'delete' : 'add'](valore); mostraSchede(); };
+  riga.append(casella, el('span', '', testo));
+  return riga;
+}
+
+function mostraSchede() {
+  const visibili = personali.filter(s => !tolti.stato.has(stato(s)) && !tolti.nome.has(s.repo));
+  $('testo-filtro').textContent = visibili.length === personali.length ? `Filtra: Tutti (${personali.length})` : `Filtra: ${visibili.length} di ${personali.length}`;
+  $('personali').replaceChildren(...(visibili.length ? visibili.map(cardPersonale) : [el('p', 'desc', 'Nessun ambiente con questa selezione.')]));
   $('personali').scrollLeft = 0;
   frecce();
+}
+
+function mostraPersonali() {
+  const tutti = el('button', '', '✅ Seleziona tutti');
+  tutti.type = 'button';
+  tutti.onclick = e => { e.stopPropagation(); tolti.stato.clear(); tolti.nome.clear(); mostraPersonali(); };
+  $('menu').replaceChildren(tutti,
+    el('span', 'label', 'Stato'), ...STATI.map(v => voce('stato', v, `${PALLINI[v]} ${v}`)),
+    el('span', 'label', 'Ambienti'), ...personali.map(s => voce('nome', s.repo, s.titolo)));
+  mostraSchede();
 }
 
 // Frecce visibili solo quando c'è davvero da scorrere
@@ -274,49 +321,26 @@ function mostra(spazi) {
   mostraPersonali();
 }
 
-// 24/12/2026 - Seba - team per ruoli: admin da ADMIN, proprietari dal meta dei loro spazi,
-// collaboratori = chi ha fatto almeno un commit
-function mostraTeam(spazi) {
-  const chiave = n => n.toLowerCase();
-  const visti = new Set(ADMIN.map(chiave));
-  const nuovi = lista => lista.filter(n => n && !visti.has(chiave(n)) && visti.add(chiave(n)));
-  const proprietari = nuovi(spazi.map(s => s.meta.proprietario));
-  const altri = nuovi(spazi.flatMap(s => s.collaboratori || []));
-  const gruppi = [['Admin', ADMIN], ['Proprietari di uno spazio', proprietari], ['Collaboratori', altri]];
-  $('team-lista').replaceChildren(...gruppi.filter(g => g[1].length).flatMap(([ruolo, nomi]) => {
-    const ul = el('ul');
-    ul.append(...nomi.map(n => { const li = el('li'); li.append(el('span', '', n)); return li; }));
-    return [el('span', 'label', ruolo), ul];
-  }));
-}
-
-async function carica() {
-  let salvati = null;
-  try { salvati = JSON.parse(localStorage.getItem(CHIAVE)); } catch {}
-  try {
-    const spazi = await leggiSpazi(salvati);
-    mostra(spazi);
-    mostraTeam(spazi);
-    $('stato').textContent = spazi.length ? '' : 'Nessuno spazio online.';
-    try { localStorage.setItem(CHIAVE, JSON.stringify(spazi)); } catch {}
-  } catch {
-    if (salvati) { mostra(salvati); mostraTeam(salvati); } // limite GitHub o rete assente: ultimi dati letti
-    $('stato').textContent = salvati ? 'GitHub non risponde: mostro gli ultimi dati letti.' : 'Non riesco a leggere gli spazi. Riprova più tardi.';
+// 24/12/2026 - Seba - team senza nomi nel codice: admin = chi fa commit in Main-Home,
+// collaboratori = chi fa commit negli spazi. Il soprannome è il meta "proprietario":
+// se non è uno username, va all'autore più attivo di quello spazio.
+function mostraTeam(spazi, admin) {
+  const persone = new Map(); // username minuscolo -> {login, soprannomi}
+  const aggiungi = login => {
+    const k = login.toLowerCase();
+    if (!persone.has(k)) persone.set(k, { login, soprannomi: new Map(), admin: false });
+    return persone.get(k);
+  };
+  admin.forEach(l => aggiungi(l).admin = true);
+  spazi.forEach(s => (s.collaboratori || []).forEach(aggiungi));
+  for (const s of spazi) {
+    const nick = s.meta.proprietario;
+    if (!nick || persone.has(nick.toLowerCase())) continue;
+    const login = s.collaboratori?.[0];
+    if (login) aggiungi(login).soprannomi.set(nick.toLowerCase(), nick); // Map: niente ripetizioni
   }
-}
-
-$('gh').href = $('link-repo').href = `https://github.com/${OWNER}`;
-$('link-doc').href = `${github('Main-Home')}#readme`;
-mostraTeam([]); // prima della lettura mostra almeno gli admin
-$('btn-team').onclick = () => $('team').showModal();
-$('btn-filtro').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; $('btn-filtro').setAttribute('aria-expanded', String(!$('menu').hidden)); };
-document.addEventListener('click', e => { if (!$('menu').contains(e.target)) chiudiMenu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiMenu(); });
-$('sx').onclick = () => $('personali').scrollBy({ left: -312, behavior: 'smooth' });
-$('dx').onclick = () => $('personali').scrollBy({ left: 312, behavior: 'smooth' });
-addEventListener('resize', frecce);
-frecce();
-carica();
-</script>
-</body>
-</html>
+  const elenco = [...persone.values()];
+  const gruppi = [['🛡️ Admin', elenco.filter(p => p.admin)], ['🤝 Collaboratori', elenco.filter(p => !p.admin)]];
+  const nodi = gruppi.filter(g => g[1].length).flatMap(([ruolo, lista]) => {
+    const ul = el('ul');
+    ul.append(...lista.map(p => el('li', '', p.sopr
