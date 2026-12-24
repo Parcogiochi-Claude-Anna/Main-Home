@@ -13,7 +13,6 @@ Stanno nell'`index.html` **principale del repository** (non in quello dei proget
 <meta name="spazio" content="Sviluppo Nome">
 <meta name="descrizione" content="A cosa serve l'ambiente, in una frase">
 <meta name="versione" content="v1.0">
-<meta name="proprietario" content="Soprannome">
 <title>Claude S.Anna</title>
 ```
 
@@ -22,7 +21,6 @@ Stanno nell'`index.html` **principale del repository** (non in quello dei proget
 | `spazio` | nome dell'ambiente | nome ricavato dal repository |
 | `descrizione` | testo sotto il nome | non compare |
 | `versione` | medaglietta accanto al nome | non compare |
-| `proprietario` | soprannome tra parentesi in Info Team (solo ambienti personali) | solo username |
 
 Versione: parte da v1.0 e cambia solo per modifiche importanti.
 
@@ -51,7 +49,7 @@ autore-nomeprogetto/      minuscole e trattini
 ## 3. Cosa calcola la Home da sola
 - **Ultimi 3 progetti:** dalla data dell'ultimo commit di ogni cartella.
 - **Stato:** 🟡 In uso (push nelle ultime 24 ore), 🟢 Attivo (ultimo push negli ultimi 14 giorni), ⚪ Inattivo (nessun push da 14+ giorni).
-- **Info Team:** Admin = chi ha fatto commit in Main-Home; Collaboratori = chi ha fatto commit negli ambienti. Se il soprannome in `proprietario` non è uno username, viene abbinato a chi ha più commit in quell'ambiente.
+- **Info Team:** Admin = chi ha fatto commit in Main-Home; Collaboratori = chi ha fatto commit negli ambienti.
 
 ## 4. Regole per chi scrive il codice (anche modelli AI)
 - Solo HTML, CSS e JavaScript, senza installazioni né compilazione.
